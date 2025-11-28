@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Hall Ticket Generator</title>
+
+<style>
+/* ==== FULL PAGE BACKGROUND ==== */
+body {
+    font-family: Arial, Helvetica;
+    margin: 0;
+    padding: 0;
+    background: url('/storage/emulated/0/monish/b.jpg');
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center;
+    font-size:16px;
+}
+
+/* ==== FORM CONTAINER ==== */
+.container {
+    width: 420px;
+    margin: 20px auto;
+    padding: 40px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px #0003;
+}
+
+.container input {
+    width: 100%;
+    padding: 10px;
+    margin-top: 8px;
+    border: 1px solid #777;
+    border-radius: 20px;
+}
+
+button {
+    width: 80px;
+    margin-top: 10px;
+    padding: 12px;
+    border: none;
+    background: #455BD9;
+    color:white;
+    font-size: 15px;
+    border-radius: 20px;
+    cursor: pointer;
+}
+button:hover { background:#003a88; }
+
+/* ==== TICKET CARD ==== */
+.ticket {
+    width: 820px;
+    margin: 20px auto;
+    background: white;
+    padding: 25px;
+    border: 5px solid black;
+    position: relative;
+    page-break-after: always;
+}
+
+/* ==== TICKET WATERMARK ==== */
+.ticket::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 450px;
+    height: 450px;
+    background: url('/storage/emulated/0/monish/b.jpg') no-repeat center;
+    background-size: contain;
+    opacity: 0.12;
+    transform: translate(-50%, -50%);
+    z-index: 0;
+}
+.ticket * { position: relative; z-index: 1; }
+
+/* ==== TABLES ==== */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    
+}
+td, th {
+    border: 1px solid black;
+    padding: 6px;
+    font-size: 14px;
+}
+
+/* ==== PHOTO ==== */
+.photo-box {
+    width: 100px;
+    height: 100px;
+    border: 1px solid black;
+    object-fit: cover;
+}
+
+/* ==== SIGNATURE & SEAL ==== */
+.signature-box {
+    width: 200px;
+    height: 100px;
+    object-fit: contain;
+}
+.seal-box {
+    width: 200px;
+    height: 120px;
+    object-fit: contain;
+}
+
+@media print {
+    .container { display:none; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- NEW COLLEGE LOGO ADDED HERE -->
+    <div style="text-align:center; margin-bottom:10px;">
+        <img src="/storage/emulated/0/monish/s.png"
+             style="width:150px; height:150px; object-fit:contain;">
+    </div>
+
+    <h3 style="text-align:center; margin-top:0;">
+        ST. GEORGES ARTS & SCIENCES COLLEGE<br>
+        HALL TICKET GENERATOR
+    </h3>
+
+    <input id="collegeName" placeholder="Enter College Name">
+
+    <input id="name" placeholder="Student Name">
+    <input id="dob" placeholder="Date of Birth (DD/MM/YYYY)">
+    <input id="gender" placeholder="Gender (Male/Female)">
+    <input id="regno" placeholder="Register Number (Manual)">
+    <input id="course" placeholder="Course (BCA, BCom, etc.)">
+
+    <input type="file" id="photo" accept="image/*">
+
+    <button onclick="saveStudent()">Save</button>
+    <button onclick="generateTickets()">Generate</button>
+    <button onclick="window.print()">Print</button>
+
+</div>
+
+<div id="output"></div>
+
+<script>
+
+let students = [];
+let photos = {};
+let collegeCode = "1727";
+
+/* PHOTO UPLOAD */
+document.getElementById("photo").addEventListener("change", function(e){
+    let f = e.target.files[0];
+    let reader = new FileReader();
+    reader.onload = ev => photos["temp"] = ev.target.result;
+    reader.readAsDataURL(f);
+});
+
+/* SAVE STUDENT */
+function saveStudent(){
+    let stu = {
+        name: document.getElementById("name").value,
+        dob: document.getElementById("dob").value,
+        regno: document.getElementById("regno").value, // Manual Register No
+        gender: document.getElementById("gender").value,
+        course: document.getElementById("course").value.toUpperCase(),
+        photo: photos["temp"] || ""
+    };
+
+    students.push(stu);
+    alert("Student Saved!");
+
+    document.getElementById("name").value = "";
+    document.getElementById("dob").value = "";
+    document.getElementById("gender").value = "";
+    document.getElementById("regno").value = "";
+    document.getElementById("course").value = "";
+    document.getElementById("photo").value = "";
+}
+
+/* GENERATE TICKET */
+function generateTickets(){
+    let CN = document.getElementById("collegeName").value;
+    let out = "";
+
+    students.forEach((stu,i)=>{
+
+        out += `
+        <div class="ticket">
+
+            <table>
+                <tr>
+                    <td style="border:none;">
+                        <img src="/storage/emulated/0/monish/unom.png" width="90">
+                    </td>
+                    <td style="border:none;text-align:center;">
+                        <h2>UNIVERSITY OF MADRAS</h2>
+                        <h3>NOVEMBER - 2025</h3>
+                        <h3><b>HALL TICKET</b></h3>
+                    </td>
+                    <td style="border:none;text-align:right;">
+                        <img src="${stu.photo}" class="photo-box">
+                    </td>
+                </tr>
+            </table>
+
+            <table style="margin-top:10px;">
+                <tr>
+                    <th>COLLEGE NAME</th>
+                    <th>CENTRE CODE</th>
+                    <th>COURSE</th>
+                </tr>
+                <tr>
+                    <td>${CN}</td>
+                    <td>${collegeCode}</td>
+                    <td>${stu.course}</td>
+                </tr>
+            </table>
+
+            <table style="margin-top:10px;">
+                <tr>
+                    <th>NAME</th>
+                    <th>SEX</th>
+                    <th>REGISTER NO</th>
+                    <th>DOB</th>
+                </tr>
+                <tr>
+                    <td>${stu.name}</td>
+                    <td>${stu.gender}</td>
+                    <td>${stu.regno}</td>
+                    <td>${stu.dob}</td>
+                </tr>
+            </table>
+
+            <div style="border:2px solid #000; padding:12px; margin-top:20px; background:#f7f7f7;">
+                <h4>SUBJECTS & DETAILS</h4>
+                <table>
+                    <tr><th>CODE</th><th>SUBJECT</th><th>DATE</th><th>TIME</th><th>SESSION</th></tr>
+                    <tr><td>100L1A</td><td>Tamil Ilakkiya Varalaru</td><td>22/11/2025</td><td>10 AM - 1 PM</td><td>FN</td></tr>
+                    <tr><td>100L1Z</td><td>General English - 1</td><td>24/11/2025</td><td>10 AM - 1 PM</td><td>FN</td></tr>
+                    <tr><td>120C1A</td><td>Python Programming</td><td>05/12/2025</td><td>10 AM - 1 PM</td><td>FN</td></tr>
+                    <tr><td>120E1C</td><td>Financial Accounting - 1</td><td>12/12/2025</td><td>10 AM - 1 PM</td><td>FN</td></tr>
+                </table>
+            </div>
+
+            <div style="border:2px solid #000; padding:15px; margin-top:20px; background:#fff;">
+                <b>1.If any corrections need to be made in the Hall Ticket it must be brought to the notice of the Controller of
+Examinations immediately.2. Hall Ticket should be preserved until he/she completes the whole examination
+and on demand it should be produced along with his/her identity Card on each and every session of the
+Examination.3. The Register Number should be written legibly in the Answer Book at the appropriate box
+provided, failing which his/her results will not be released.4. No candidates will be allowed to carry
+incriminating materials inside the Examination Hall.5. Candidates are expected to be in their seats 10
+minutes before in the Examination Hall 6. Candidates are advised to check whether he/she has been
+supplied the correct question paper. If not, it is the duty of the candidate to call for correct question paper
+from the Chief Superintendent of the Examinations. 7.NO CANDIDATE WILL BE ALLOWED TO WRITE THE
+EXAMINATION WITHOUT THE IDENTITY CARD ISSUED BY THE COLLEGE. 8. Candidates who have not
+earned necessary attendance for the required courses are not eligible to write the examination.9. Practical
+Examination will be conducted at the respective Colleges. 10. Possession of Mobile Phone,i-POD, Hand
+Written materials, Printed or Xerox materials, and also written text on palms, written materials found in
+Calculator, Kerchief, etc., caught hold of from the candidate in the Examination hall shall be considered as
+malpractice and will be punished severely as per the law.          </div>
+
+            <div style="margin-top:20px; display:flex; justify-content:space-between; align-items:center;">
+
+                <div style="text-align:center;">
+                    <b>Principal Signature</b><br>
+                    <img src="/storage/emulated/0/monish/h.jpg" class="signature-box">
+                </div>
+
+                <div style="text-align:center;">
+                    <b>College Seal</b><br>
+                    <img src="/storage/emulated/0/monish/c.png" class="seal-box">
+                </div>
+
+                <div style="text-align:center;">
+                    <b>Controller of Examinations</b>
+                </div>
+
+            </div>
+
+        </div>`;
+    });
+
+    document.getElementById("output").innerHTML = out;
+}
+
+</script>
+
+</body>
+</html>
